@@ -194,6 +194,16 @@
                 <div class="form-actions field--wide"><span class="form-hint">Изменения доступны только после подключения аккаунта.</span><button class="button button--primary" type="submit">Сохранить профиль</button></div>
               </form>
             </section>
+            <section class="panel settings-panel">
+              <div class="panel-heading"><div><h2>3D-аватар</h2><p>Один аватар для всех сервисов nmchv.</p></div></div>
+              <div id="avatar-editor" class="avatar-editor" hidden>
+                <div id="avatar-stage" class="avatar-editor__stage"></div>
+                <div id="avatar-customizer" class="avatar-editor__panel"></div>
+              </div>
+              <p class="form-hint" id="avatar-status" role="status" aria-live="polite"></p>
+              <button class="button button--primary" id="avatar-open" type="button" disabled>Настроить аватар</button>
+              <button class="button button--primary" id="avatar-save" type="button" hidden>Сохранить аватар</button>
+            </section>
           </section>
 
           <section class="view" data-view="settings">

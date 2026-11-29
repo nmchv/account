@@ -13,16 +13,27 @@
       const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
       
       const params = new URLSearchParams(window.location.search);
-      const redirectTo = params.get('redirect_to') || 'https://forms.nmchv.ru/auth/callback';
+      // Токены можно передавать только на эти адреса
+      const ALLOWED = ['https://www.forms.nmchv.ru/auth/callback'];
       
       async function handle() {
+        let target = null;
+        try {
+          target = new URL(params.get('redirect_to') || ALLOWED[0]);
+        } catch {}
+        if (!target || !ALLOWED.includes(target.origin + target.pathname)) {
+          document.getElementById('status').textContent = 'Недопустимый адрес возврата';
+          return;
+        }
+        const redirectTo = target.href;
+        
         const { data: { session }, error } = await supabase.auth.getSession();
         document.getElementById('status').textContent = error || !session 
           ? 'Сессия не найдена. Перенаправление на вход…' 
           : 'Сессия найдена. Возврат на формы…';
         
         if (error || !session) {
-          window.location.href = '/?sso_return=' + encodeURIComponent(redirectTo);
+          window.location.href = '/?redirect=' + encodeURIComponent(redirectTo);
           return;
         }
         
@@ -35,7 +46,8 @@
         window.location.href = formsUrl.toString();
       }
       
-      handle();
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', handle);
+      else handle();
     </script>
   </head>
   <body>

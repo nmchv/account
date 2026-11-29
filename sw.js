@@ -1,4 +1,4 @@
-const CACHE_NAME = "nmchv-account-shell-v17";
+const CACHE_NAME = "nmchv-account-shell-v18";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -9,6 +9,7 @@ const APP_SHELL = [
   "./scripts/config.js",
   "./scripts/app.js",
   "./scripts/admin.js",
+  "./scripts/avatar-editor.js",
   "./assets/icons/icon.svg"
 ];
 

@@ -1,5 +1,6 @@
 import { SUPABASE_ANON_KEY, SUPABASE_URL } from "./config.js";
 import { createAdmin } from "./admin.js";
+import { setupAvatarEditor } from "./avatar-editor.js";
 
 const icons = {
   overview: '<rect x="3" y="3" width="7" height="8" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="15" width="7" height="6" rx="1.5"/>',
@@ -65,6 +66,8 @@ const state = {
   tasks: [],
   weather: null
 };
+
+const avatarEditor = setupAvatarEditor(state);
 
 function icon(name, className = "") {
   return `<svg class="${className}" viewBox="0 0 24 24" aria-hidden="true">${icons[name] || icons.overview}</svg>`;
@@ -710,6 +713,7 @@ function renderNotifications() {
 }
 
 function updateProfileUI() {
+  avatarEditor.sync();
   const profile = state.profile || {};
   const email = state.user?.email || "";
   const displayName = profile.display_name || profile.username || email.split("@")[0] || "Пользователь";
