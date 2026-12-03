@@ -10,6 +10,23 @@ export function setupAvatarEditor(state) {
   let viewer = null;
   let ownerId = null;
   let generation = 0;
+  let accessUserId = null;
+  let accessAllowed = false;
+
+  async function checkAccess() {
+    if (!state.client || !state.user) return false;
+    const userId = state.user.id;
+    const { data, error } = await state.client.rpc("cc_maintenance_gate", { p_slug: "avatar" });
+    if (error) throw error;
+    if (state.user?.id !== userId) return false;
+    accessUserId = userId;
+    accessAllowed = data === true;
+    return accessAllowed;
+  }
+
+  function showAccessDenied() {
+    status.textContent = "Редактор недоступен: проверьте разрешение роли или статус обслуживания.";
+  }
 
   function close() {
     generation += 1;
@@ -20,8 +37,8 @@ export function setupAvatarEditor(state) {
     panel.replaceChildren();
     editor.hidden = true;
     saveButton.hidden = true;
-    openButton.hidden = false;
-    openButton.disabled = !state.user;
+    openButton.hidden = !accessAllowed;
+    openButton.disabled = !state.user || !accessAllowed;
     status.textContent = "";
   }
 
@@ -32,9 +49,16 @@ export function setupAvatarEditor(state) {
     openButton.disabled = true;
     status.textContent = "Загрузка редактора…";
     try {
+      if (!await checkAccess()) {
+        openButton.hidden = !state.user;
+        openButton.disabled = true;
+        showAccessDenied();
+        return;
+      }
       const { data, error } = await state.client.from("profiles")
         .select("avatar_config").eq("id", userId).maybeSingle();
       if (error) throw error;
+      if (!data) throw new Error("Профиль пользователя не найден.");
 
       if (!document.querySelector("#avatar-editor-css")) {
         const link = document.createElement("link");
@@ -76,6 +100,11 @@ export function setupAvatarEditor(state) {
     saveButton.disabled = true;
     status.textContent = "Сохранение…";
     try {
+      if (!await checkAccess()) {
+        close();
+        showAccessDenied();
+        return;
+      }
       const { error } = await state.client.from("profiles")
         .update({ avatar_config: viewer.getConfig() })
         .eq("id", ownerId)
@@ -97,7 +126,31 @@ export function setupAvatarEditor(state) {
     // вызывается при каждом обновлении профиля: вход, выход, смена пользователя
     sync() {
       if (ownerId && state.user?.id !== ownerId) close();
-      else if (!state.user) close();
+      if (!state.user) {
+        accessUserId = null;
+        accessAllowed = false;
+        close();
+      } else if (accessUserId !== state.user.id) {
+        const userId = state.user.id;
+        openButton.hidden = false;
+        openButton.disabled = true;
+        status.textContent = "Проверка доступа к аватару…";
+        void checkAccess().then((allowed) => {
+          if (state.user?.id !== userId) return;
+          openButton.hidden = !allowed;
+          openButton.disabled = !allowed;
+          if (!allowed) showAccessDenied();
+          else status.textContent = "";
+        }).catch((error) => {
+          if (state.user?.id !== userId) return;
+          console.error("[NMCHV Avatar] Не удалось проверить доступ.", error);
+          accessUserId = userId;
+          accessAllowed = false;
+          openButton.hidden = false;
+          openButton.disabled = true;
+          status.textContent = "Не удалось проверить доступ к редактору аватара.";
+        });
+      }
       else if (!viewer && status.textContent === "") openButton.disabled = false;
     }
   };

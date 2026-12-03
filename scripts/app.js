@@ -1143,7 +1143,7 @@ async function submitAuth(event) {
     if (state.authMode === "register") {
       const displayName = (form.elements.namedItem("display_name")?.value || "").trim();
       const role = form.elements.namedItem("role").value;
-      if (role !== "student" && role !== "teacher") throw new Error("Выберите роль: студент или учитель.");
+      if (role !== "student" && role !== "teacher") throw new Error("Выберите роль: ученик или учитель.");
       const options = { emailRedirectTo: getAuthRedirectUrl(), data: { role } };
       if (displayName) options.data.display_name = displayName;
       const { error: signupError } = await state.client.auth.signUp({ email, password, options });

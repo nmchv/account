@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#08090b">
     <meta name="color-scheme" content="dark light">
-    <script src="https://www.admin.nmchv.ru/maintenance.js" data-service="account"></script>
+    <script src="https://www.admin.nmchv.ru/maintenance.js" data-service="account" data-avatar="true"></script>
     <script src="./theme.js"></script>
     <script defer src="./scripts/nmchv-sso.js" data-role="provider"></script>
     <meta name="description" content="Единый личный кабинет экосистемы nmchv">
@@ -300,8 +300,9 @@
         <label class="field" id="display-name-field" hidden><span>Имя</span><input name="display_name" maxlength="80" autocomplete="name" placeholder="Как к вам обращаться"></label>
         <fieldset class="role-picker" id="role-field" hidden disabled>
           <legend>Кто вы?</legend>
-          <label><input type="radio" name="role" value="student" required><span>Студент</span></label>
+          <label><input type="radio" name="role" value="student" required><span>Ученик</span></label>
           <label><input type="radio" name="role" value="teacher" required><span>Учитель</span></label>
+          <p class="field-hint">Выбранная роль — заявка. Администратор назначит фактическую роль и настроит доступные сервисы.</p>
         </fieldset>
         <label class="field"><span>Электронная почта</span><input name="email" type="email" autocomplete="username email" autocapitalize="none" spellcheck="false" required placeholder="you@example.com"></label>
         <label class="field" id="password-field"><span>Пароль</span><input name="password" type="password" minlength="8" autocomplete="current-password" required placeholder="Не менее 8 символов"></label>

@@ -452,6 +452,7 @@ h1 { margin-top: 16px; font-size: var(--fs-h1); font-weight: 600; line-height: 1
 .role-picker label { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 10px 12px; border: 1px solid var(--color-border); border-radius: var(--radius); background: var(--color-background); font-size: var(--fs-body); cursor: pointer; }
 .role-picker label:has(input:checked) { border-color: var(--color-accent); background: var(--accent-soft); }
 .role-picker input { width: 16px; height: 16px; flex: none; margin: 0; accent-color: var(--color-accent); }
+.role-picker .field-hint { grid-column: 1 / -1; margin: 0; color: var(--color-text-secondary); font-size: var(--fs-xs); line-height: 1.5; }
 .legal-consents {
   display: grid;
   gap: 10px;
