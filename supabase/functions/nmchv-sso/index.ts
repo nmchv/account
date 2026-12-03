@@ -137,7 +137,7 @@ Deno.serve(async (request) => {
         typeof state !== "string" ||
         !/^[A-Za-z0-9_-]{32,128}$/.test(state) ||
         typeof refreshToken !== "string" ||
-        refreshToken.length < 20 ||
+        refreshToken.length < 1 ||
         refreshToken.length > 2048 ||
         !bearer
       ) {
