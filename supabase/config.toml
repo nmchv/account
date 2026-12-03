@@ -4,11 +4,36 @@ project_id = "account"
 site_url = "https://www.login.nmchv.ru"
 additional_redirect_urls = [
   "https://www.login.nmchv.ru/**",
-  "https://exam.nmchv.ru/**",
+  "https://www.exam.nmchv.ru/**",
   "https://www.geotrainer.nmchv.ru/**",
   "https://www.forms.nmchv.ru/**",
   "https://www.tutor.nmchv.ru/**",
+  "https://www.teacher.nmchv.ru/**",
+  "https://www.wiki.nmchv.ru/**",
+  "https://www.appointment.nmchv.ru/**",
+  "https://www.avatar.nmchv.ru/**",
+  "https://www.admin.nmchv.ru/**",
+  "https://www.game.nmchv.ru/**",
+  "https://www.nmchv.ru/**",
+  # Temporary aliases: remove only after the www hosts and their auth callbacks
+  # are live and verified in production.
+  "https://admin.nmchv.ru/**",
+  "https://login.nmchv.ru/**",
+  "https://exam.nmchv.ru/**",
+  "https://geotrainer.nmchv.ru/**",
+  "https://forms.nmchv.ru/**",
+  "https://teacher.nmchv.ru/**",
+  "https://diary.nmchv.ru/**",
+  "https://game.nmchv.ru/**",
+  "https://wiki.nmchv.ru/**",
+  "https://tutor.nmchv.ru/**",
+  "https://appointment.nmchv.ru/**",
+  "https://avatar.nmchv.ru/**",
+  "http://localhost:5173/**",
   "http://127.0.0.1:4173/**",
   "http://127.0.0.1:8765/**",
   "http://127.0.0.1:8766/**",
 ]
+
+[functions.nmchv-sso]
+verify_jwt = false

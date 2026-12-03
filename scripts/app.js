@@ -1160,14 +1160,6 @@ async function submitAuth(event) {
       if (loginError) throw loginError;
       const screen = document.querySelector("#auth-screen"); if (screen) screen.hidden = true;
       showToast("Вы вошли в аккаунт.");
-      const urlParams = new URLSearchParams(location.search);
-      const redirect = urlParams.get("redirect");
-      if (redirect) {
-        const callbackUrl = new URL("/auth/callback.html", location.origin);
-        callbackUrl.searchParams.set("redirect_to", redirect);
-        window.location.href = callbackUrl.toString();
-        return;
-      }
     }
   } catch (authError) {
     setError(error, authError?.message || "Не удалось выполнить запрос авторизации.");
@@ -1474,6 +1466,7 @@ async function initialize() {
     const { data: { session }, error } = await state.client.auth.getSession();
     if (error) throw error;
     state.user = session?.user || null;
+    await window.NMCHV_SSO?.complete(session);
     if (state.user) {
       const screen = document.querySelector("#auth-screen"); if (screen) screen.hidden = true;
       await loadUserData();
@@ -1483,6 +1476,7 @@ async function initialize() {
     state.client.auth.onAuthStateChange((_event, sessionState) => {
       window.setTimeout(() => {
         state.user = sessionState?.user || null;
+        window.NMCHV_SSO?.complete(sessionState);
         if (state.user) {
           loadUserData().catch((error) => showToast(explainError(error, "Не удалось обновить данные"), "error"));
           updateProfileUI();

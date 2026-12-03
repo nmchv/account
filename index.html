@@ -5,7 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#08090b">
     <meta name="color-scheme" content="dark light">
+    <script src="https://www.admin.nmchv.ru/maintenance.js" data-service="account"></script>
     <script src="./theme.js"></script>
+    <script defer src="./scripts/nmchv-sso.js" data-role="provider"></script>
     <meta name="description" content="Единый личный кабинет экосистемы nmchv">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -282,7 +284,7 @@
           <a href="#profile" data-route="profile">Профиль</a>
           <a href="#settings" data-route="settings">Настройки</a>
           <a href="#security" data-route="security">Безопасность</a>
-          <a href="https://nmchv.ru/" rel="noopener noreferrer">nmchv.ru</a>
+          <a href="https://www.nmchv.ru/" rel="noopener noreferrer">nmchv.ru</a>
           <button class="footer-admin" id="admin-button" type="button"><span data-icon="shield"></span> Админка</button>
           <button type="button" id="back-to-top">К началу ↑</button>
         </nav>
@@ -291,7 +293,7 @@
 
     <section class="auth-screen" id="auth-screen" aria-labelledby="auth-title">
       <div class="auth-card">
-      <a class="dialog-brand" href="https://nmchv.ru/" aria-label="nmchv account — основной сайт"><svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 18V8h3v2c1-1.6 2.4-2.4 4.2-2.4 3.2 0 5 2.2 5 5.4V18h-3v-4.8c0-1.7-.8-2.7-2.3-2.7-1.6 0-2.8 1.1-2.8 3V18z" fill="currentColor" /></svg><span>nmchv account</span></a>
+      <a class="dialog-brand" href="https://www.nmchv.ru/" aria-label="nmchv account — основной сайт"><svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 18V8h3v2c1-1.6 2.4-2.4 4.2-2.4 3.2 0 5 2.2 5 5.4V18h-3v-4.8c0-1.7-.8-2.7-2.3-2.7-1.6 0-2.8 1.1-2.8 3V18z" fill="currentColor" /></svg><span>nmchv account</span></a>
       <div class="dialog-heading"><div class="eyebrow"><span class="eyebrow-line"></span> ВАШЕ ПРОСТРАНСТВО</div><h2 id="auth-title">С возвращением<span class="heading-period">.</span></h2><p id="auth-description">Войдите, чтобы продолжить.</p></div>
       <div class="auth-error" id="auth-error" role="alert" hidden></div>
       <form class="auth-form" id="auth-form">
@@ -308,12 +310,13 @@
           <label><input type="checkbox" name="legal_terms" required><span>Принимаю <a id="legal-link-user-agreement" data-legal-key="user-agreement" href="#" target="_blank" rel="noopener noreferrer">Пользовательское соглашение</a></span></label>
           <label><input type="checkbox" name="legal_privacy" required><span>Согласен(на) с <a id="legal-link-privacy-policy" data-legal-key="privacy-policy" href="#" target="_blank" rel="noopener noreferrer">Политикой конфиденциальности</a></span></label>
           <label><input type="checkbox" name="legal_data" required><span>Согласен(на) на <a id="legal-link-personal-data-consent" data-legal-key="personal-data-consent" href="#" target="_blank" rel="noopener noreferrer">обработку персональных данных</a></span></label>
+          <p class="form-hint">Для статистики использования сервисов после входа события посещений связываются с UUID аккаунта. Email, токены и содержимое форм не передаются; статистика доступна уполномоченным администраторам.</p>
         </fieldset>
         <button class="button button--primary auth-submit" type="submit" id="auth-submit">Войти</button>
       </form>
       <div class="auth-footer" id="auth-footer"><button type="button" class="text-button" data-auth="register">Создать аккаунт</button><button type="button" class="text-button" data-auth="reset">Забыли пароль?</button></div>
       <p class="auth-config-note" id="auth-config-note" hidden>Авторизация пока не подключена. Укажите публичные параметры Supabase в <code>scripts/config.js</code>.</p>
-      <footer class="auth-screen-footer"><span>© 2026 nmchv account</span><a href="https://nmchv.ru/" target="_blank" rel="noopener noreferrer">Основной сайт ↗</a></footer>
+      <footer class="auth-screen-footer"><span>© 2026 nmchv account</span><a href="https://www.nmchv.ru/" target="_blank" rel="noopener noreferrer">Основной сайт ↗</a></footer>
       </div>
     </section>
 
