@@ -175,11 +175,17 @@
       const returnTo = typeof saved.returnTo === 'string' && saved.returnTo.startsWith('/') && !saved.returnTo.startsWith('//')
         ? saved.returnTo
         : '/';
+      window.dispatchEvent(new Event('nmchv-sso-callback-complete'));
       location.replace(returnTo);
     } catch (error) {
-      sessionStorage.removeItem(sessionKey);
+      try {
+        sessionStorage.removeItem(sessionKey);
+      } catch (cleanupError) {
+        console.error('[NMCHV SSO] Could not clear sign-in state', cleanupError);
+      }
       console.error('[NMCHV SSO] Could not complete sign-in', error);
       displayError('Не удалось завершить единый вход. Вернитесь в сервис и повторите попытку.');
+      window.dispatchEvent(new Event('nmchv-sso-callback-error'));
     }
   }
 
@@ -188,6 +194,7 @@
     complete: completeProviderLogin,
     handleCallback
   };
+  window.dispatchEvent(new Event('nmchv-sso-ready'));
 
   if (!isProvider) {
     document.addEventListener('click', (event) => {
@@ -200,11 +207,13 @@
       document.addEventListener('DOMContentLoaded', () => handleCallback().catch((error) => {
         console.error('[NMCHV SSO] Callback handler failed', error);
         displayError('Не удалось завершить единый вход. Вернитесь в сервис и повторите попытку.');
+        window.dispatchEvent(new Event('nmchv-sso-callback-error'));
       }), { once: true });
     } else {
       handleCallback().catch((error) => {
         console.error('[NMCHV SSO] Callback handler failed', error);
         displayError('Не удалось завершить единый вход. Вернитесь в сервис и повторите попытку.');
+        window.dispatchEvent(new Event('nmchv-sso-callback-error'));
       });
     }
   }

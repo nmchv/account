@@ -122,8 +122,9 @@ h1 { margin-top: 16px; font-size: var(--fs-h1); font-weight: 600; line-height: 1
 /* ---------- Проекты ---------- */
 .project-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
 .project-grid--overview { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.project-card { position: relative; display: flex; min-height: 168px; flex-direction: column; padding: 20px; border: 1px solid var(--color-border); border-radius: var(--radius-lg); background: var(--color-surface); transition: border-color .25s var(--ease), background-color .25s var(--ease), transform .35s var(--ease); }
+.project-card { position: relative; display: flex; min-height: 168px; flex-direction: column; padding: 20px; border: 1px solid var(--color-border); border-radius: var(--radius-lg); background: var(--color-surface); color: inherit; text-decoration: none; transition: border-color .25s var(--ease), background-color .25s var(--ease), transform .35s var(--ease); }
 .project-card:hover { border-color: var(--color-accent); background: var(--color-surface-elevated); transform: translateY(-2px); }
+.project-card:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 3px; }
 .project-card-top { display: flex; align-items: center; justify-content: space-between; }
 .project-symbol { display: grid; width: 38px; height: 38px; place-items: center; border: 1px solid var(--color-border); border-radius: var(--radius); color: var(--color-accent-hover); background: var(--color-surface-elevated); font-size: 1rem; font-weight: 700; }
 .project-symbol svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.6; }
@@ -355,7 +356,7 @@ h1 { margin-top: 16px; font-size: var(--fs-h1); font-weight: 600; line-height: 1
 /* ---------- Адаптивность ---------- */
 @media (max-width: 1000px) {
   .project-grid--overview { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .project-grid--overview .project-card:last-child:nth-child(odd) { display: none; }
+  .project-grid--overview .project-card:last-child:nth-child(odd):not(:first-child) { display: none; }
   .achievement-grid, .goal-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 860px) {

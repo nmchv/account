@@ -40,6 +40,12 @@ const eventNames = {
 const projectStatuses = {
   available: "Доступен", restricted: "Ограничен", coming_soon: "Скоро", maintenance: "На обслуживании"
 };
+const publicGeoTrainer = {
+  id: null, slug: "geotrainer", name: "GeoTrainer",
+  description: "Географические тесты, карты и прогресс обучения.",
+  icon: "G", url: "https://www.geotrainer.nmchv.ru/",
+  status: "available", visibility: "public", access_allowed: true
+};
 const state = {
   client: null,
   user: null,
@@ -547,20 +553,26 @@ function renderProjectCards(projects, compact = false) {
     const status = String(project.status || "").toLowerCase();
     const statusName = projectStatuses[status] || "Статус не указан";
     const destination = safeProjectUrl(project.url);
-    const hasProjectAccess = status === "available" || (status === "restricted" && project.access_level);
-    const allowed = Boolean(hasProjectAccess && destination);
+    const slugValue = String(project.slug || "").toLowerCase().replace(/-/g, "_");
+    const allowed = Boolean(project.access_allowed && ["available", "restricted"].includes(status) && destination);
     const title = escapeHTML(project.name || "Без названия");
     const description = escapeHTML(project.description || "Описание сервиса не добавлено.");
-    const slug = escapeHTML(project.slug || project.name || "?");
-    const access = project.access_level ? `Доступ: ${escapeHTML(project.access_level)}` : "Публичный сервис";
+    const slug = escapeHTML(slugValue || project.name || "?");
+    const access = project.access_level
+      ? `Доступ: ${escapeHTML(project.access_level)}`
+      : slugValue === "geotrainer" ? "Доступен всем" : "Доступ открыт";
     const lastActivity = state.activities?.find((item) => item.project_id === project.id);
     const statusClass = status === "restricted" ? " project-status--restricted" : status === "maintenance" ? " project-status--maintenance" : "";
-    return `<article class="project-card${compact ? " project-card--compact" : ""}">
+    const tag = allowed ? "a" : "article";
+    const linkAttributes = allowed
+      ? ` href="${escapeHTML(destination)}" target="_blank" rel="noopener noreferrer" aria-label="Открыть ${title}"`
+      : "";
+    return `<${tag} class="project-card${compact ? " project-card--compact" : ""}"${linkAttributes}>
       <div class="project-card-top"><span class="project-symbol">${escapeHTML(String(project.icon || slug).slice(0, 1).toUpperCase())}</span><span class="project-status${statusClass}">${escapeHTML(statusName)}</span></div>
       <h3>${title}</h3><p>${description}</p>
-      <div class="project-card-footer"><span class="project-access">${access}</span>${allowed ? `<a class="project-open" href="${escapeHTML(destination)}" target="_blank" rel="noopener noreferrer">Открыть <span aria-hidden="true">↗</span></a>` : '<span class="project-open is-disabled">Недоступен</span>'}</div>
+      <div class="project-card-footer"><span class="project-access">${access}</span>${allowed ? '<span class="project-open">Открыть <span aria-hidden="true">↗</span></span>' : '<span class="project-open is-disabled">Недоступен</span>'}</div>
       <small class="project-last-activity">${lastActivity ? `Последняя активность: ${escapeHTML(relativeDate(lastActivity.created_at))}` : "Пока без активности"}</small>
-    </article>`;
+    </${tag}>`;
   }).join("");
 }
 
@@ -622,8 +634,8 @@ function renderOverview() {
   document.querySelector("#overview-greeting").innerHTML = `${escapeHTML(getGreeting(state.profile?.timezone))}, ${escapeHTML(displayName)}<span class="heading-period">.</span>`;
   document.querySelector("#overview-description").textContent = `${displayName}, ваша активность в экосистеме nmchv.`;
   if (state.projectsError) {
-    setMarkup(document.querySelector("#overview-projects"), showFailure(state.projectsError));
-    setMarkup(document.querySelector("#projects-grid"), showFailure(state.projectsError));
+    setMarkup(document.querySelector("#overview-projects"), `${renderProjectCards([publicGeoTrainer], true)}${showFailure(state.projectsError)}`);
+    setMarkup(document.querySelector("#projects-grid"), `${renderProjectCards([publicGeoTrainer])}${showFailure(state.projectsError)}`);
   } else {
     const cards = renderProjectCards(state.projects || [], true);
     setMarkup(document.querySelector("#overview-projects"), cards);
@@ -841,11 +853,30 @@ async function loadProjects() {
   const merged = new Map();
   for (const project of publicProjects || []) merged.set(project.id, { ...project, access_level: accessByProject.get(project.id) });
   for (const project of restrictedProjects) merged.set(project.id, { ...project, access_level: accessByProject.get(project.id) });
-  return [...merged.values()].filter((project) => {
+  const projects = await Promise.all([...merged.values()].map(async (project) => {
+    const slug = String(project.slug || "").toLowerCase().replace(/-/g, "_");
+    if (slug === "web") return null;
+    if (slug === "geotrainer") return { ...project, access_allowed: true };
+    if (!slug) return { ...project, access_allowed: false };
+    const { data, error } = await state.client.rpc("cc_my_access", { p_slug: slug });
+    if (error) throw new Error(explainError(error, `Не удалось проверить доступ к сервису ${slug}`));
+    const accessAllowed = data?.allowed === true;
+    return {
+      ...project,
+      access_allowed: accessAllowed,
+      access_level: project.access_level || (accessAllowed ? "по роли" : null)
+    };
+  }));
+  const visible = projects.filter((project) => {
+    if (!project) return false;
     const status = String(project.status).toLowerCase();
-    return ["available", "maintenance"].includes(status)
-      || (status === "restricted" && accessByProject.has(project.id))
-      || (status === "coming_soon" && project.visibility === "public");
+    return project.access_allowed && ["available", "restricted", "maintenance"].includes(status);
+  });
+  if (!visible.some((project) => project.slug === "geotrainer")) visible.push(publicGeoTrainer);
+  return visible.sort((a, b) => {
+    if (a.slug === "geotrainer") return -1;
+    if (b.slug === "geotrainer") return 1;
+    return String(a.name || "").localeCompare(String(b.name || ""), "ru");
   });
 }
 
@@ -883,13 +914,14 @@ async function loadUserData() {
       else if (key === "geoLink") { state.geoLink = null; state.geoLinkError = null; }
       else {
         state[`${key}Error`] = explainError(value.error, `Не удалось загрузить ${key === "profile" ? "профиль" : key}`);
-        state[key === "activities" ? "activities" : key] = null;
+        state[key] = null;
       }
     } else {
       state[`${key}Error`] = null;
       if (key === "activities") state.activities = value.data || [];
       else if (key === "geoAttempts") state.geoAttempts = value.data || [];
       else if (key === "geoLink") state.geoLink = value.data || null;
+      else if (key === "projects") state.projects = value;
       else state[key] = value.data;
     }
   }
@@ -1466,7 +1498,7 @@ async function initialize() {
     const { data: { session }, error } = await state.client.auth.getSession();
     if (error) throw error;
     state.user = session?.user || null;
-    await window.NMCHV_SSO?.complete(session);
+    await completeProviderSso(session);
     if (state.user) {
       const screen = document.querySelector("#auth-screen"); if (screen) screen.hidden = true;
       await loadUserData();
@@ -1476,7 +1508,7 @@ async function initialize() {
     state.client.auth.onAuthStateChange((_event, sessionState) => {
       window.setTimeout(() => {
         state.user = sessionState?.user || null;
-        window.NMCHV_SSO?.complete(sessionState);
+        completeProviderSso(sessionState);
         if (state.user) {
           loadUserData().catch((error) => showToast(explainError(error, "Не удалось обновить данные"), "error"));
           updateProfileUI();
@@ -1498,6 +1530,20 @@ async function initialize() {
     showAuthConfigNote();
     showToast(explainError(error, "Не удалось подключиться к Supabase"), "error");
   }
+}
+
+function completeProviderSso(session) {
+  const complete = () => Promise.resolve(window.NMCHV_SSO?.complete(session)).catch((error) => {
+    console.error("[NMCHV SSO] Не удалось обработать вход в аккаунт.", error);
+  });
+  if (window.NMCHV_SSO) return complete();
+  return new Promise((resolve) => {
+    const timeout = window.setTimeout(resolve, 3000);
+    window.addEventListener("nmchv-sso-ready", () => {
+      window.clearTimeout(timeout);
+      complete().then(resolve);
+    }, { once: true });
+  });
 }
 
 initialize().catch((error) => {
