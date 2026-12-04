@@ -315,6 +315,12 @@
         </fieldset>
         <button class="button button--primary auth-submit" type="submit" id="auth-submit">Войти</button>
       </form>
+      <div class="auth-social">
+        <div class="auth-divider"><span>Или продолжить с</span></div>
+        <button type="button" class="button button--secondary button--social" data-auth="google"><span data-icon="google"></span>Продолжить с Google</button>
+        <button type="button" class="button button--secondary button--social" data-auth="telegram"><span data-icon="telegram"></span>Войти через Telegram</button>
+      </div>
+      <div id="telegram-widget" hidden><div class="telegram-login" data-telegram-login="" data-size="large" data-onauth="onTelegramAuth" data-request-access="write" data-userpic="true"></div></div>
       <div class="auth-footer" id="auth-footer"><button type="button" class="text-button" data-auth="register">Создать аккаунт</button><button type="button" class="text-button" data-auth="reset">Забыли пароль?</button></div>
       <p class="auth-config-note" id="auth-config-note" hidden>Авторизация пока не подключена. Укажите публичные параметры Supabase в <code>scripts/config.js</code>.</p>
       <footer class="auth-screen-footer"><span>© 2026 nmchv account</span><a href="https://www.nmchv.ru/" target="_blank" rel="noopener noreferrer">Основной сайт ↗</a></footer>
@@ -358,5 +364,6 @@
       </form>
     </dialog>
     <div class="toast-region" id="toast-region" aria-live="polite" aria-atomic="true"></div>
+    <script async src="https://telegram.org/js/telegram-widget.js?22"></script>
   </body>
 </html>

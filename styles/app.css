@@ -345,6 +345,8 @@ h1 { margin-top: 16px; font-size: var(--fs-h1); font-weight: 600; line-height: 1
 .auth-form { display: grid; gap: 16px; }
 .auth-submit { width: 100%; margin-top: 4px; }
 .auth-footer { display: flex; justify-content: space-between; gap: 12px; margin-top: 18px; }
+.auth-social { display: grid; gap: 10px; margin-top: 18px; }
+.button--social svg { width: 18px; height: 18px; display: block; flex-shrink: 0; }
 .auth-config-note { padding: 12px 14px; margin-top: 16px; border: 1px solid color-mix(in srgb, var(--color-warn) 35%, transparent); border-radius: var(--radius); color: var(--color-warn); background: color-mix(in srgb, var(--color-warn) 8%, transparent); font-size: var(--fs-xs); line-height: 1.6; }
 .auth-config-note code { font-size: inherit; }
 .auth-error { padding: 12px 14px; margin-bottom: 14px; border: 1px solid color-mix(in srgb, var(--color-bad) 35%, transparent); border-radius: var(--radius); color: var(--color-bad); background: color-mix(in srgb, var(--color-bad) 8%, transparent); font-size: var(--fs-small); line-height: 1.55; }

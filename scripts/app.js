@@ -1,4 +1,4 @@
-import { SUPABASE_ANON_KEY, SUPABASE_URL } from "./config.js";
+import { SUPABASE_ANON_KEY, SUPABASE_URL, TELEGRAM_BOT_NAME, TELEGRAM_VERIFY_URL } from "./config.js";
 import { createAdmin } from "./admin.js";
 import { setupAvatarEditor } from "./avatar-editor.js";
 
@@ -24,7 +24,9 @@ const icons = {
   device: '<rect x="5" y="2" width="14" height="20" rx="2"/><path d="M11 18h2"/>',
   logout: '<path d="M14 17l5-5-5-5M19 12H8"/><path d="M10 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h4"/>',
   shield: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="m9 12 2 2 4-4"/>',
-  key: '<circle cx="8" cy="15" r="5"/><path d="m11.5 11.5 8-8 2 2-2 2 2 2-3 3-2-2-3 3"/>'
+  key: '<circle cx="8" cy="15" r="5"/><path d="m11.5 11.5 8-8 2 2-2 2-2 2-3 3-2-2-3 3"/>',
+  google: '<path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.23 1.14-.83 2.12-1.72 2.94v1.72h3.58c2.25-1.39 3.68-3.96 3.68-6.67M12 4.84c-3.27 0-6 2.34-6 5.45 0 1.17.23 2.27.62 3.29l2.23-.69c-.27-.7-.42-1.5-.42-2.6 0-1.61.93-2.91 2.25-2.91 1.12 0 1.79.56 2.13 1.06l1.84-1.79c-.74-.97-1.88-1.48-3.07-1.48-2.16 0-3.84 1.58-3.84 3.56 0 .24.02.47.05.7l-1.53 1.93c-.05-.03-.11-.04-.16-.04-.44.32-.71.83-.71 1.38 0 .93.46 1.75 1.17 2.28l-1.13 2.53 3.02 1.03 1.23-2.9c1.11.98 2.58 1.56 4.18 1.56 5.02 0 8.62-3.79 8.62-8.37 0-4.63-3.58-8.39-8.09-8.39"/>',
+  telegram: '<path d="M5.66 12.45c.29-.31.62-.59 1.06-.96l-1.4-4.08c-.28-.82.14-1.72.98-2.08l4.08-1.8c.64-.28 1.37-.07 1.84.42l4.33 4.33c.49.49.71 1.21.42 1.84l-1.8 4.08c-.36.82-1.26.96-2.08.98l-4.08-1.4c-.37-.44-.65-.77-.96-1.06z"/>'
 };
 
 const pageNames = {
@@ -1200,6 +1202,66 @@ async function submitAuth(event) {
   }
 }
 
+async function signInWithSocial(provider) {
+  if (!state.client) return;
+  const button = document.querySelector(`[data-auth="${provider}"]`);
+  button.disabled = true;
+  try {
+    const { error } = await state.client.auth.signInWithOAuth({ provider, options: { redirectTo: getAuthRedirectUrl() } });
+    if (error) throw error;
+  } catch (error) {
+    setError(document.querySelector("#auth-error"), error?.message || "Не удалось войти через соцсеть.");
+  } finally {
+    button.disabled = false;
+  }
+}
+
+async function verifyTelegram(user) {
+  const error = document.querySelector("#auth-error");
+  clearError(error);
+  const button = document.querySelector("[data-auth='telegram']");
+  button.disabled = true;
+  try {
+    if (!TELEGRAM_VERIFY_URL) throw new Error("Для входа через Telegram настройте TELEGRAM_VERIFY_URL в scripts/config.js.");
+    const response = await fetch(TELEGRAM_VERIFY_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(user) });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data?.error || "Ошибка проверки Telegram.");
+    const { access_token, refresh_token } = data;
+    if (!access_token || !refresh_token) throw new Error("Сервер не вернул сессию.");
+    const { error: sessionError } = await state.client.auth.setSession({ access_token, refresh_token });
+    if (sessionError) throw sessionError;
+    const screen = document.querySelector("#auth-screen"); if (screen) screen.hidden = true;
+    showToast("Вы вошли через Telegram.");
+  } catch (err) {
+    setError(error, err?.message || "Не удалось войти через Telegram.");
+  } finally {
+    button.disabled = false;
+  }
+}
+
+async function signInWithTelegram() {
+  if (!state.client) return;
+  if (!TELEGRAM_BOT_NAME) {
+    setError(document.querySelector("#auth-error"), "Telegram не настроен. Укажите TELEGRAM_BOT_NAME в scripts/config.js.");
+    return;
+  }
+  const container = document.querySelector("#telegram-widget");
+  const widget = container.querySelector("[data-telegram-login]");
+  if (widget) widget.dataset.telegramLogin = TELEGRAM_BOT_NAME;
+  container.hidden = false;
+  if (!document.querySelector("#telegram-widget-script")) {
+    const script = document.createElement("script");
+    script.id = "telegram-widget-script";
+    script.async = true;
+    script.src = "https://telegram.org/js/telegram-widget.js?22";
+    document.head.append(script);
+  }
+}
+
+window.onTelegramAuth = (user) => {
+  verifyTelegram(user).catch(() => {});
+};
+
 async function saveProfile(event) {
   event.preventDefault();
   try {
@@ -1330,6 +1392,8 @@ function bindEvents() {
     if (authButton) {
       event.preventDefault();
       if (authButton.dataset.auth === "reset" && state.user) return changePassword();
+      if (authButton.dataset.auth === "google") return signInWithSocial("google");
+      if (authButton.dataset.auth === "telegram") return signInWithTelegram();
       openAuth(authButton.dataset.auth);
       return;
     }
